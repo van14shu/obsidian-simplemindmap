@@ -264,6 +264,7 @@ export default {
   },
   nodeImage: {
     title: 'Hình ảnh',
+    remove: 'Xóa hình ảnh',
     imgTitle: 'Tiêu đề',
     tip:
       'Mẹo: Nếu bạn muốn dán hình ảnh, bạn không cần phải mở cửa sổ bật, chỉ cần nhấn Ctrl+v để dán sau khi kích hoạt nút.',

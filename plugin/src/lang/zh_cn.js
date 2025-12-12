@@ -260,6 +260,7 @@ export default {
   },
   nodeImage: {
     title: '图片',
+    remove: '移除图片',
     imgTitle: '图片标题',
     tip:
       'tips：如果你是要粘贴图片，那么不需要打开该弹窗，直接激活节点后按Ctrl+v粘贴即可。',

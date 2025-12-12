@@ -266,6 +266,7 @@ export default {
   },
   nodeImage: {
     title: 'Image',
+    remove: 'Remove image',
     imgTitle: 'Title',
     tip:
       "Tip: If you want to paste an image, you don't need to open this pop-up window. Simply activate the node and press Ctrl+v to paste.",

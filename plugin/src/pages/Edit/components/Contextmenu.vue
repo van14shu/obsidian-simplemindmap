@@ -96,6 +96,13 @@
       <div class="item" @click="exec('CREATE_NOTE')">
         <span class="name">{{ $t('contextmenu.createNote') }}</span>
       </div>
+      <div
+        class="item"
+        @click="exec('REMOVE_IMAGE')"
+        v-if="hasImage && !isReadonly"
+      >
+        <span class="name">{{ $t('contextmenu.removeImage') }}</span>
+      </div>
       <div class="item" @click="exec('REMOVE_HYPERLINK')" v-if="hasHyperlink">
         <span class="name">{{ $t('contextmenu.removeHyperlink') }}</span>
       </div>
@@ -333,6 +340,10 @@ export default {
     hasNote() {
       return !!this.node.getData('note')
     },
+    hasImage() {
+      const img = this.node && this.node.getData ? this.node.getData('image') : ''
+      return !!img && img !== 'none'
+    },
     hasCustomTextWidth() {
       return this.node.hasCustomWidth()
     },
@@ -537,6 +548,18 @@ export default {
                 }
               })
               .catch(() => {})
+          }
+          break
+        case 'REMOVE_IMAGE':
+          {
+            const list =
+              this.mindMap?.renderer?.activeNodeList &&
+              this.mindMap.renderer.activeNodeList.length > 0
+                ? this.mindMap.renderer.activeNodeList
+                : [this.node]
+            list.forEach(node => {
+              node.setImage(null)
+            })
           }
           break
         case 'REMOVE_HYPERLINK':

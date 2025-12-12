@@ -196,10 +196,15 @@ export default {
     // 设置贴纸
     setImage(image) {
       this.activeNodes.forEach(node => {
-        this.nodeImage = image.url
-        node.setImage({
-          ...image
-        })
+        if (this.nodeImage === image.url) {
+          this.nodeImage = ''
+          node.setImage(null)
+        } else {
+          this.nodeImage = image.url
+          node.setImage({
+            ...image
+          })
+        }
       })
     },
 

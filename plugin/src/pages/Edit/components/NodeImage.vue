@@ -61,6 +61,15 @@
       <el-input v-model="imgTitle" size="mini" @keydown.native.stop></el-input>
     </div>
     <span slot="footer" class="dialog-footer">
+      <el-button
+        type="danger"
+        plain
+        @click="removeImage"
+        size="small"
+        class="smmElButtonSmall"
+        :disabled="!img"
+        >{{ $t('nodeImage.remove') }}</el-button
+      >
       <el-button @click="cancel" size="small" class="smmElButtonSmall">{{
         $t('dialog.cancel')
       }}</el-button>
@@ -104,6 +113,23 @@ export default {
       isMobile: state => state.isMobile
     })
   },
+  watch: {
+    img(val) {
+      // 以 img 为单一来源，保持另外两个输入框状态一致
+      if (!val) {
+        this.imgUrl = ''
+        this.obFile = ''
+        return
+      }
+      if (isNormalUrl(val)) {
+        this.imgUrl = val
+        this.obFile = ''
+      } else {
+        this.obFile = val
+        this.imgUrl = ''
+      }
+    }
+  },
   created() {
     this.$root.$bus.$on('node_active', this.handleNodeActive)
     this.$root.$bus.$on('showNodeImage', this.handleShowNodeImage)
@@ -126,8 +152,6 @@ export default {
       if (this.activeNodes.length > 0) {
         const firstNode = this.activeNodes[0]
         let img = firstNode.getData('image') || ''
-        img =
-          (firstNode.mindMap.renderer.renderTree.data.imgMap || {})[img] || img
         if (img) {
           // 网络图片
           if (isNormalUrl(img)) {
@@ -159,25 +183,28 @@ export default {
       this.allObFileList = null
     },
 
+    removeImage() {
+      if (!this.activeNodes || this.activeNodes.length === 0) {
+        this.cancel()
+        return
+      }
+      this.activeNodes.forEach(node => {
+        node.setImage(null)
+      })
+      this.cancel()
+    },
+
     async confirm() {
       try {
-        // 删除图片
-        if (!this.img && !this.imgUrl && !this.obFile) {
-          this.cancel()
-          this.activeNodes.forEach(node => {
-            node.setImage(null)
-          })
+        const img = this.img
+        // 删除图片（仅从节点移除，不删除Vault文件）
+        if (!img) {
+          this.removeImage()
           return
         }
-        let res = null
-        let img = ''
-        if (this.img) {
-          img = this.img
-          res = await this.$refs.ImgUpload.getSize()
-        } else if (this.imgUrl) {
-          img = this.imgUrl
-          res = await getImageSize(img)
-        }
+        const res = isNormalUrl(img)
+          ? await getImageSize(img)
+          : await this.$refs.ImgUpload.getSize()
         // 如果是 Vault 路径，先更新 imgMap
         if (img && !isNormalUrl(img) && this.activeNodes.length > 0) {
           const mindMap = this.activeNodes[0].mindMap
@@ -237,20 +264,21 @@ export default {
     onObFileChange() {
       if (this.obFile) {
         this.img = this.obFile
-        this.imgUrl = ''
+      } else {
+        this.img = ''
       }
     },
 
     onImgUploadSelectObFile(filePath) {
-      this.obFile = filePath
-      this.onObFileChange()
+      this.img = filePath
     },
 
     // 网络图片地址输入
     onImgUrlChange() {
       if (this.imgUrl) {
         this.img = this.imgUrl
-        this.obFile = ''
+      } else {
+        this.img = ''
       }
     }
   }

@@ -257,6 +257,7 @@ export default {
   },
   nodeImage: {
     title: '圖片',
+    remove: '移除圖片',
     imgTitle: '圖片標題',
     tip:
       'tips：如果你是要粘貼圖片，那麼不需要打開該彈窗，直接啟動節點後按Ctrl+v粘貼即可。',
