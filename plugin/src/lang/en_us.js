@@ -472,6 +472,24 @@ export default {
     common: 'Common formulas',
     tip: 'Inserting formulas is not supported in non rich text mode'
   },
+  codeBlockSidebar: {
+    title: 'Code Block',
+    language: 'Language',
+    code: 'Code',
+    placeholder: 'Paste or type code here',
+    wrap: 'Auto wrap',
+    lineNumbers: 'Show line numbers',
+    confirm: 'Insert',
+    tip: 'Inserting code blocks is not supported in non rich text mode'
+  },
+  codeBlock: {
+    wrap: 'Auto wrap',
+    lineNumbers: 'Show line numbers',
+    copySuccess: 'Copied',
+    copyFail: 'Copy failed',
+    deleteConfirm: 'Delete this code block?',
+    deleteOk: 'Deleted'
+  },
   richTextToolbar: {
     bold: 'Bold',
     italic: 'Italic',

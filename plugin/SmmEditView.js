@@ -1,4 +1,4 @@
-import { Notice, TextFileView, TFile, setIcon, Platform } from 'obsidian'
+import { Notice, TextFileView, TFile, setIcon, Platform, MarkdownRenderer, Component } from 'obsidian'
 import {
   SMM_VIEW_TYPE,
   SAVE_ICON,
@@ -411,6 +411,29 @@ class SmmEditView extends TextFileView {
       // 显示ob提示
       showTip: tip => {
         new Notice(tip)
+      },
+      // 渲染 Markdown 到指定元素（用于代码块语法高亮等）
+      renderMarkdownToEl: async (markdown, el) => {
+        if (!el) return
+        if (typeof el.empty === 'function') {
+          el.empty()
+        } else {
+          el.innerHTML = ''
+        }
+        const sourcePath = this.file?.path || ''
+        const component = new Component()
+        component.load()
+        try {
+          await MarkdownRenderer.render(
+            this.app,
+            markdown || '',
+            el,
+            sourcePath,
+            component
+          )
+        } finally {
+          component.unload()
+        }
       },
       // 为节点创建笔记文件
       createNoteForNode: async (fileName, backLinkContent) => {

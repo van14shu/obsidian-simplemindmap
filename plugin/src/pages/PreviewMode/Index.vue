@@ -42,12 +42,13 @@
 <script>
 import MindMap from 'simple-mind-map'
 import Themes from 'simple-mind-map-plugin-themes'
-import RichText from 'simple-mind-map/src/plugins/RichText.js'
+import RichText from '@/plugins/RichTextWithCodeBlock'
 import TouchEvent from 'simple-mind-map/src/plugins/TouchEvent.js'
 import NodeImgAdjust from 'simple-mind-map/src/plugins/NodeImgAdjust.js'
 import Formula from 'simple-mind-map/src/plugins/Formula.js'
 import MindMapLayoutPro from 'simple-mind-map/src/plugins/MindMapLayoutPro.js'
 import NodeBase64ImageStorage from 'simple-mind-map/src/plugins/NodeBase64ImageStorage.js'
+import CodeBlock from '@/plugins/CodeBlock'
 import { mapState, mapMutations } from 'vuex'
 import darkMixin from '@/mixins/dark'
 import Toolbar from './components/Toolbar.vue'
@@ -62,6 +63,7 @@ MindMap.usePlugin(NodeImgAdjust)
   .usePlugin(MindMapLayoutPro)
   .usePlugin(NodeBase64ImageStorage)
   .usePlugin(RichText)
+  .usePlugin(CodeBlock)
 
 export default {
   mixins: [darkMixin],
@@ -167,6 +169,20 @@ export default {
               left: left - this.mindMap.elRect.left,
               top: top - this.mindMap.elRect.top
             }
+          },
+          codeBlockI18n: {
+            wrap: this.$t('codeBlock.wrap'),
+            lineNumbers: this.$t('codeBlock.lineNumbers'),
+            copySuccess: this.$t('codeBlock.copySuccess'),
+            copyFail: this.$t('codeBlock.copyFail'),
+            deleteConfirm: this.$t('codeBlock.deleteConfirm'),
+            deleteOk: this.$t('codeBlock.deleteOk')
+          },
+          codeBlockShowTip: tip => {
+            this.$root.$obsidianAPI.showTip(tip)
+          },
+          codeBlockRenderMarkdownToEl: (markdown, el) => {
+            return this.$root.$obsidianAPI.renderMarkdownToEl(markdown, el)
           },
           ...options
         })

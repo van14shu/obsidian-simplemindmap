@@ -467,6 +467,24 @@ export default {
     common: 'Công thức phổ biến',
     tip: 'Không hỗ trợ chèn công thức trong chế độ không phải văn bản phong phú'
   },
+  codeBlockSidebar: {
+    title: 'Khối mã',
+    language: 'Ngôn ngữ',
+    code: 'Mã',
+    placeholder: 'Dán hoặc nhập mã tại đây',
+    wrap: 'Tự xuống dòng',
+    lineNumbers: 'Hiện số dòng',
+    confirm: 'Chèn',
+    tip: 'Không hỗ trợ chèn khối mã trong chế độ không phải văn bản phong phú'
+  },
+  codeBlock: {
+    wrap: 'Tự xuống dòng',
+    lineNumbers: 'Hiện số dòng',
+    copySuccess: 'Đã sao chép',
+    copyFail: 'Sao chép thất bại',
+    deleteConfirm: 'Xóa khối mã?',
+    deleteOk: 'Đã xóa'
+  },
   richTextToolbar: {
     bold: 'Đậm',
     italic: 'Nghiêng',

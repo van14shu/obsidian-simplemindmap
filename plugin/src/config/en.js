@@ -511,6 +511,7 @@ export const iconNameMap = {
   tag: 'Insert Tag',
   summary: 'Insert Summary',
   associativeLine: 'Add Connector Line',
+  codeBlock: 'Insert Code Block',
   formula: 'Insert Math Formula',
   // "attachment": "Insert Attachment",
   outerFrame: 'Add Border Frame',

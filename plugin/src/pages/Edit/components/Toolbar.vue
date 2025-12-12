@@ -58,6 +58,7 @@ const defaultBtnList = [
   'tag',
   'summary',
   'associativeLine',
+  'codeBlock',
   'formula',
   'outerFrame'
 ]

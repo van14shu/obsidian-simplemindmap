@@ -510,6 +510,7 @@ export const iconNameMap = {
   tag: '插入標籤',
   summary: '插入概要',
   associativeLine: '添加關聯線',
+  codeBlock: '插入代碼塊',
   formula: '插入數學公式',
   // "attachment": "插入附件",
   outerFrame: '添加外框',

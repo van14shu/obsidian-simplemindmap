@@ -1,6 +1,6 @@
 {
   "name": "obsidian-simple-mind-map",
-  "version": "0.1.15",
+  "version": "0.1.23",
   "private": true,
   "scripts": {
     "build": "cross-env NODE_ENV=production webpack --mode production",

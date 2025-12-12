@@ -516,6 +516,7 @@ export const iconNameMap = {
   tag: 'Chèn nhãn',
   summary: 'Chèn tóm tắt',
   associativeLine: 'Thêm đường liên kết',
+  codeBlock: 'Chèn khối mã',
   formula: 'Chèn công thức toán',
   // "attachment": "Chèn tệp đính kèm",
   outerFrame: 'Thêm khung viền',

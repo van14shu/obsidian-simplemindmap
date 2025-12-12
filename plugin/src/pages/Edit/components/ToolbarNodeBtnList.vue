@@ -166,6 +166,19 @@
         <span class="icon iconfont icongongshi" style="font-size: 19px;"></span>
       </div>
       <div
+        v-if="item === 'codeBlock'"
+        class="toolbarBtn"
+        :class="{
+          disabled: activeNodes.length <= 0 || hasGeneralization
+        }"
+        @click="showCodeBlock"
+      >
+        <span
+          class="icon iconfont iconmarkdown"
+          style="font-size: 19px;"
+        ></span>
+      </div>
+      <div
         v-if="item === 'outerFrame'"
         class="toolbarBtn"
         :class="{
@@ -284,6 +297,11 @@ export default {
     // 打开公式侧边栏
     showFormula() {
       this.setActiveSidebar('formulaSidebar')
+    },
+
+    // 打开代码块侧边栏
+    showCodeBlock() {
+      this.setActiveSidebar('codeBlockSidebar')
     }
   }
 }

@@ -1,4 +1,5 @@
 import { initPreviewModeApp } from '../src/main'
+import { MarkdownRenderer, Component } from 'obsidian'
 
 export class PreviewMindMap {
   constructor({ plugin, file, onClose }) {
@@ -52,6 +53,28 @@ export class PreviewMindMap {
             ? this.plugin._getObIsDark()
             : themeMode === 'dark'
         return config
+      },
+      renderMarkdownToEl: async (markdown, el) => {
+        if (!el) return
+        if (typeof el.empty === 'function') {
+          el.empty()
+        } else {
+          el.innerHTML = ''
+        }
+        const sourcePath = this.file?.path || ''
+        const component = new Component()
+        component.load()
+        try {
+          await MarkdownRenderer.render(
+            this.app,
+            markdown || '',
+            el,
+            sourcePath,
+            component
+          )
+        } finally {
+          component.unload()
+        }
       }
     })
     this.previewModeApp.$bus.$on('closePreviewMode', this._close.bind(this))

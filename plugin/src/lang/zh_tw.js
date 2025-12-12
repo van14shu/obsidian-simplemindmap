@@ -452,6 +452,24 @@ export default {
     common: '常用公式',
     tip: '僅在豐富文字模式下支援插入公式'
   },
+  codeBlockSidebar: {
+    title: '代碼塊',
+    language: '語言',
+    code: '代碼',
+    placeholder: '請貼上或輸入代碼',
+    wrap: '自動換行',
+    lineNumbers: '顯示行號',
+    confirm: '插入',
+    tip: '僅在豐富文字模式下支援插入代碼塊'
+  },
+  codeBlock: {
+    wrap: '自動換行',
+    lineNumbers: '顯示行號',
+    copySuccess: '已複製',
+    copyFail: '複製失敗',
+    deleteConfirm: '刪除代碼塊？',
+    deleteOk: '已刪除'
+  },
   richTextToolbar: {
     bold: '粗體',
     italic: '斜體',

@@ -456,6 +456,24 @@ export default {
     common: '常用公式',
     tip: '非富文本模式下不支持插入公式'
   },
+  codeBlockSidebar: {
+    title: '代码块',
+    language: '语言',
+    code: '代码',
+    placeholder: '请粘贴或输入代码',
+    wrap: '自动换行',
+    lineNumbers: '显示行号',
+    confirm: '插入',
+    tip: '非富文本模式下不支持插入代码块'
+  },
+  codeBlock: {
+    wrap: '自动换行',
+    lineNumbers: '显示行号',
+    copySuccess: '已复制',
+    copyFail: '复制失败',
+    deleteConfirm: '删除代码块？',
+    deleteOk: '已删除'
+  },
   richTextToolbar: {
     bold: '加粗',
     italic: '斜体',

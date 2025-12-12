@@ -44,6 +44,7 @@
     <NodeIconToolbar v-if="mindMap" :mindMap="mindMap"></NodeIconToolbar>
     <Scrollbar v-if="isShowScrollbar && mindMap" :mindMap="mindMap"></Scrollbar>
     <FormulaSidebar v-if="mindMap" :mindMap="mindMap"></FormulaSidebar>
+    <CodeBlockSidebar v-if="mindMap" :mindMap="mindMap"></CodeBlockSidebar>
     <NodeOuterFrame v-if="mindMap" :mindMap="mindMap"></NodeOuterFrame>
     <NodeTagStyle v-if="mindMap" :mindMap="mindMap"></NodeTagStyle>
     <Setting
@@ -70,7 +71,7 @@ import ExportXMind from 'simple-mind-map/src/plugins/ExportXMind.js'
 import Export from 'simple-mind-map/src/plugins/Export.js'
 import Drag from 'simple-mind-map/src/plugins/Drag.js'
 import Select from 'simple-mind-map/src/plugins/Select.js'
-import RichText from 'simple-mind-map/src/plugins/RichText.js'
+import RichText from '@/plugins/RichTextWithCodeBlock'
 import AssociativeLine from 'simple-mind-map/src/plugins/AssociativeLine.js'
 import TouchEvent from 'simple-mind-map/src/plugins/TouchEvent.js'
 import NodeImgAdjust from '@/plugins/NodeImgAdjustFixed'
@@ -110,6 +111,7 @@ import NodeIconToolbar from './NodeIconToolbar.vue'
 import handleClipboardText from '@/utils/handleClipboardText'
 import Scrollbar from './Scrollbar.vue'
 import FormulaSidebar from './FormulaSidebar.vue'
+import CodeBlockSidebar from './CodeBlockSidebar.vue'
 import NodeOuterFrame from './NodeOuterFrame.vue'
 import NodeTagStyle from './NodeTagStyle.vue'
 import Setting from './Setting.vue'
@@ -126,6 +128,7 @@ import {
 } from '@/utils'
 import Demonstrate from './Demonstrate.vue'
 import { imgFail, obFileHyperlinkIcon, hyperlinkIcon, createdNoteIcon, localFileHyperlinkIcon } from '@/config/icons'
+import CodeBlock from '@/plugins/CodeBlock'
 
 // 注册插件
 MindMap.usePlugin(MiniMap)
@@ -148,6 +151,7 @@ MindMap.usePlugin(MiniMap)
   .usePlugin(MindMapLayoutPro)
   .usePlugin(NodeBase64ImageStorage)
   .usePlugin(RichText)
+  .usePlugin(CodeBlock)
 
 // 注册主题
 Themes.init(MindMap)
@@ -172,6 +176,7 @@ export default {
     NodeIconToolbar,
     Scrollbar,
     FormulaSidebar,
+    CodeBlockSidebar,
     NodeOuterFrame,
     NodeTagStyle,
     Setting,
@@ -559,6 +564,20 @@ export default {
             return url
           }
           return this.$root.$obsidianAPI.getResourcePath(url)
+        },
+        codeBlockI18n: {
+          wrap: this.$t('codeBlock.wrap'),
+          lineNumbers: this.$t('codeBlock.lineNumbers'),
+          copySuccess: this.$t('codeBlock.copySuccess'),
+          copyFail: this.$t('codeBlock.copyFail'),
+          deleteConfirm: this.$t('codeBlock.deleteConfirm'),
+          deleteOk: this.$t('codeBlock.deleteOk')
+        },
+        codeBlockShowTip: tip => {
+          this.$root.$obsidianAPI.showTip(tip)
+        },
+        codeBlockRenderMarkdownToEl: (markdown, el) => {
+          return this.$root.$obsidianAPI.renderMarkdownToEl(markdown, el)
         },
         handleNodePasteImg: async imgFile => {
           try {
