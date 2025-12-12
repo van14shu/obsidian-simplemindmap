@@ -525,8 +525,12 @@ export default {
                   )
 
                 if (result) {
-                  currentNode.setHyperlink(result.link, result.linkText)
+                  // 先设置 hyperlinkType（不触发渲染）
                   currentNode.setData({ hyperlinkType: 'createdNote' })
+                  // 再设置超链接（触发渲染时 hyperlinkType 已存在）
+                  currentNode.setHyperlink(result.link, result.linkText)
+                  // 强制重新渲染以确保布局正确
+                  this.mindMap.render()
                   this.$root.$obsidianAPI.openFile(result.filePath, true)
                 } else {
                   this.$message.error(this.$t('contextmenu.createNoteFailed'))
