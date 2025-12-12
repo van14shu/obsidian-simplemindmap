@@ -10,6 +10,7 @@
         <p class="desc">{{ $t('previewMode.emptyDesc') }}</p>
       </div>
     </div>
+    <NodeImgPreview v-if="mindMap" :mindMap="mindMap"></NodeImgPreview>
     <div class="topToolbar">
       <div class="topToolbarLeft"></div>
       <div class="topToolbarRight">
@@ -50,6 +51,7 @@ import NodeBase64ImageStorage from 'simple-mind-map/src/plugins/NodeBase64ImageS
 import { mapState, mapMutations } from 'vuex'
 import darkMixin from '@/mixins/dark'
 import Toolbar from './components/Toolbar.vue'
+import NodeImgPreview from '@/pages/Edit/components/NodeImgPreview.vue'
 
 Themes.init(MindMap)
 
@@ -64,7 +66,8 @@ MindMap.usePlugin(NodeImgAdjust)
 export default {
   mixins: [darkMixin],
   components: {
-    Toolbar
+    Toolbar,
+    NodeImgPreview
   },
   data() {
     return {

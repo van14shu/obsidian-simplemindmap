@@ -5,6 +5,8 @@
 </template>
 
 <script>
+import { isNormalUrl } from '@/utils'
+
 export default {
   props: {
     mindMap: {
@@ -29,7 +31,15 @@ export default {
     onNodeTmgDblclick(node, e) {
       e.stopPropagation()
       e.preventDefault()
-      this.images = [node.getImageUrl()]
+      const mindMap = node?.mindMap
+      const imgMap = mindMap?.renderer?.renderTree?.data?.imgMap || {}
+      const image = node?.getData?.('image')
+      let url = imgMap[image] || image
+      if (!url || url === 'none') return
+      if (!isNormalUrl(url) && this.$root?.$obsidianAPI?.getResourcePath) {
+        url = this.$root.$obsidianAPI.getResourcePath(url) || url
+      }
+      this.images = [url]
       this.$viewerApi({
         images: this.images,
         options: {
