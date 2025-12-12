@@ -125,7 +125,7 @@ import {
   checkMindTreeHasImg
 } from '@/utils'
 import Demonstrate from './Demonstrate.vue'
-import { imgFail, obFileHyperlinkIcon, hyperlinkIcon, createdNoteIcon } from '@/config/icons'
+import { imgFail, obFileHyperlinkIcon, hyperlinkIcon, createdNoteIcon, localFileHyperlinkIcon } from '@/config/icons'
 
 // 注册插件
 MindMap.usePlugin(MiniMap)
@@ -564,17 +564,18 @@ export default {
           const hyperlinkType = node.getData('hyperlinkType')
           if (hyperlinkType === 'createdNote') {
             return {
-              icon: createdNoteIcon,
-              style: {}
-            }
-          } else if (!isHyperlink(link) && isObLinkText(linkTitle)) {
-            return {
               icon: obFileHyperlinkIcon,
               style: {}
             }
-          } else {
+          } else if (isHyperlink(link)) {
             return {
               icon: hyperlinkIcon,
+              style: {}
+            }
+          } else {
+            const isMarkdownFile = link.toLowerCase().endsWith('.md')
+            return {
+              icon: isMarkdownFile ? obFileHyperlinkIcon : localFileHyperlinkIcon,
               style: {}
             }
           }

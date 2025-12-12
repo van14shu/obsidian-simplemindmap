@@ -249,6 +249,7 @@ export default {
 
     async confirm() {
       if (this.activeType === 'hyperlink') {
+        this.handleHyperlink()
         if (!this.link) {
           this.$root.$obsidianAPI.showTip(this.$t('nodeHyperlink.tip1'))
           return
