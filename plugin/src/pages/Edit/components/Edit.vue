@@ -624,6 +624,37 @@ export default {
         })
       })
       this.bindSaveEvent()
+      this.bindTextEditPositionFix(mindMap)
+    },
+
+    // 修复编辑框位置问题：simple-mind-map 库未调用 handleElPositionOnCustomInnerElsAppendTo 回调
+    bindTextEditPositionFix(mindMap) {
+      mindMap.on('before_show_text_edit', () => {
+        requestAnimationFrame(() => {
+          this.fixTextEditPosition()
+        })
+      })
+    },
+
+    // 修正编辑框位置，使其相对于容器正确定位
+    fixTextEditPosition() {
+      const textEditNode =
+        this.mindMap?.renderer?.textEdit?.textEditNode ||
+        this.mindMap?.richText?.textEditNode
+      if (!textEditNode) return
+
+      // 将 position 从 fixed 改为 absolute，避免 transform 影响
+      textEditNode.style.position = 'absolute'
+
+      // 获取容器位置，计算相对位置
+      const containerRect = this.$refs.editContainer.getBoundingClientRect()
+      const currentLeft = parseFloat(textEditNode.style.left) || 0
+      const currentTop = parseFloat(textEditNode.style.top) || 0
+
+      // 编辑框原本使用 fixed 定位（相对于视口），现在改为 absolute（相对于容器）
+      // 需要减去容器相对于视口的偏移量
+      textEditNode.style.left = `${currentLeft - containerRect.left}px`
+      textEditNode.style.top = `${currentTop - containerRect.top}px`
     },
 
     // 切换到其他标签页时结束一些状态
