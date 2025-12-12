@@ -238,8 +238,7 @@ class CodeBlock {
       .smm-code-block__header {
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        gap: 10px;
+        gap: 8px;
         padding: 6px 8px;
         border-bottom: 1px solid rgba(0, 0, 0, 0.06);
         background: rgba(255, 255, 255, 0.65);
@@ -248,60 +247,53 @@ class CodeBlock {
       .smm-code-block__lang {
         display: inline-flex;
         align-items: center;
-        justify-content: space-between;
-        gap: 6px;
-        flex: 1 1 0;
-        min-width: 0;
-        max-width: none;
-        width: 100%;
+        gap: 4px;
+        flex: 0 0 auto;
         font-size: 12px;
         line-height: 1;
-        padding: 4px 6px;
+        padding: 4px 8px;
         border-radius: 6px;
         border: 1px solid rgba(0, 0, 0, 0.08);
         background: rgba(255, 255, 255, 0.6);
         cursor: pointer;
         color: var(--text-normal, #333);
-        text-align: left;
+      }
+
+      .smm-code-block__lang::before {
+        content: attr(data-label);
+        display: inline-block;
+        font-size: 12px;
+        line-height: 1;
+        color: inherit;
       }
 
       .smm-code-block__lang-text {
-        flex: 1 1 auto;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        min-width: 0;
+        display: none;
       }
 
       .smm-code-block__lang-arrow {
-        flex: 0 0 auto;
+        display: inline-block;
+        font-size: 12px;
+        line-height: 1;
+        color: inherit;
         opacity: 0.6;
-      }
-
-      .smm-code-block__lang-text,
-      .smm-code-block__lang-arrow {
-        display: inline;
-        font-size: 12px !important;
-        line-height: 1 !important;
-        text-indent: 0 !important;
       }
 
       .smm-code-block__actions {
         display: flex;
         align-items: center;
-        gap: 4px;
-        flex: 0 0 auto;
-        white-space: nowrap;
+        gap: 2px;
+        margin-left: auto;
       }
 
       .smm-code-block__btn {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 26px;
-        height: 26px;
+        width: 24px;
+        height: 24px;
         padding: 0;
-        border-radius: 6px;
+        border-radius: 4px;
         border: none;
         cursor: pointer;
         background: transparent;
