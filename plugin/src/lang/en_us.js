@@ -157,7 +157,11 @@ export default {
     removeCustomWidth: 'Remove custom width',
     copyAsInternalUrl: 'Copy as internal url',
     removeAllCustomWidth: 'One click removal of custom width for all nodes',
-    download: 'Download to local'
+    download: 'Download to local',
+    createNote: 'Create Note',
+    createNotePrompt: 'Enter note file name',
+    createNotePlaceholder: 'File name (without .md extension)',
+    createNoteFailed: 'Failed to create note'
   },
   count: {
     words: 'Words',

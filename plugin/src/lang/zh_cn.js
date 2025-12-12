@@ -153,7 +153,11 @@ export default {
     removeCustomWidth: '去除自定义宽度',
     copyAsInternalUrl: '复制为ob内链',
     removeAllCustomWidth: '一键去除所有节点自定义宽度',
-    download: '下载到本地'
+    download: '下载到本地',
+    createNote: '新建笔记',
+    createNotePrompt: '请输入笔记文件名',
+    createNotePlaceholder: '文件名（不含.md后缀）',
+    createNoteFailed: '创建笔记失败'
   },
   count: {
     words: '字数',

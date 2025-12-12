@@ -61,6 +61,7 @@ Vue.use(DropdownItem)
 Vue.use(Loading.directive)
 Vue.prototype.$loading = Loading.service
 Vue.prototype.$confirm = MessageBox.confirm
+Vue.prototype.$prompt = MessageBox.prompt
 
 // 初始化独立窗口编辑应用
 export const initApp = (el, obsidianAPI = {}) => {

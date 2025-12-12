@@ -125,7 +125,7 @@ import {
   checkMindTreeHasImg
 } from '@/utils'
 import Demonstrate from './Demonstrate.vue'
-import { imgFail, obFileHyperlinkIcon, hyperlinkIcon } from '@/config/icons'
+import { imgFail, obFileHyperlinkIcon, hyperlinkIcon, createdNoteIcon } from '@/config/icons'
 
 // 注册插件
 MindMap.usePlugin(MiniMap)
@@ -505,9 +505,11 @@ export default {
         },
         customHyperlinkJump: (link, node, e) => {
           const linkTitle = node.getData('hyperlinkTitle') || ''
+          const hyperlinkType = node.getData('hyperlinkType')
           if (link) {
-            if (!isHyperlink(link) && isObLinkText(linkTitle)) {
-              const isNewTab = e.ctrlKey || e.metaKey
+            const isObLink = hyperlinkType === 'createdNote' || (!isHyperlink(link) && isObLinkText(linkTitle))
+            if (isObLink) {
+              const isNewTab = e ? (e.ctrlKey || e.metaKey) : true
               this.$root.$obsidianAPI.openFile(link, isNewTab)
             } else {
               this.$root.$obsidianAPI.openWebLink(link)
@@ -559,7 +561,13 @@ export default {
           }
         },
         dynamicGetHyperlinkIcon: (node, link, linkTitle) => {
-          if (!isHyperlink(link) && isObLinkText(linkTitle)) {
+          const hyperlinkType = node.getData('hyperlinkType')
+          if (hyperlinkType === 'createdNote') {
+            return {
+              icon: createdNoteIcon,
+              style: {}
+            }
+          } else if (!isHyperlink(link) && isObLinkText(linkTitle)) {
             return {
               icon: obFileHyperlinkIcon,
               style: {}

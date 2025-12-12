@@ -93,6 +93,9 @@
         <span class="desc"></span>
       </div>
       <div class="splitLine"></div>
+      <div class="item" @click="exec('CREATE_NOTE')">
+        <span class="name">{{ $t('contextmenu.createNote') }}</span>
+      </div>
       <div class="item" @click="exec('REMOVE_HYPERLINK')" v-if="hasHyperlink">
         <span class="name">{{ $t('contextmenu.removeHyperlink') }}</span>
       </div>
@@ -491,6 +494,46 @@ export default {
           break
         case 'FIT_CANVAS':
           this.mindMap.view.fit()
+          break
+        case 'CREATE_NOTE':
+          {
+            const currentNode = this.node
+            const nodeText = currentNode.getData('text') || ''
+            const defaultName =
+              getTextFromHtml(nodeText).trim() || 'untitled'
+            this.$prompt(
+              this.$t('contextmenu.createNotePrompt'),
+              this.$t('contextmenu.createNote'),
+              {
+                inputValue: defaultName,
+                inputPlaceholder: this.$t('contextmenu.createNotePlaceholder'),
+                confirmButtonText: this.$t('dialog.confirm'),
+                cancelButtonText: this.$t('dialog.cancel')
+              }
+            )
+              .then(async ({ value }) => {
+                if (!value || !value.trim()) return
+
+                const backLink =
+                  this.$root.$obsidianAPI.getCurrentFileLinkText()
+                const backLinkContent = backLink ? `来自: ${backLink}\n\n` : ''
+
+                const result =
+                  await this.$root.$obsidianAPI.createNoteForNode(
+                    value.trim(),
+                    backLinkContent
+                  )
+
+                if (result) {
+                  currentNode.setHyperlink(result.link, result.linkText)
+                  currentNode.setData({ hyperlinkType: 'createdNote' })
+                  this.$root.$obsidianAPI.openFile(result.filePath, true)
+                } else {
+                  this.$message.error(this.$t('contextmenu.createNoteFailed'))
+                }
+              })
+              .catch(() => {})
+          }
           break
         case 'REMOVE_HYPERLINK':
           this.$root.$bus.$emit('remove_node_hyperlink', this.node)

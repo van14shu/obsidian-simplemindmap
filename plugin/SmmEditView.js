@@ -412,6 +412,45 @@ class SmmEditView extends TextFileView {
       showTip: tip => {
         new Notice(tip)
       },
+      // 为节点创建笔记文件
+      createNoteForNode: async (fileName, backLinkContent) => {
+        try {
+          const currentFilePath = this.file.path
+          const lastSlashIndex = currentFilePath.lastIndexOf('/')
+          const folderPath = lastSlashIndex > 0 ? currentFilePath.substring(0, lastSlashIndex) : ''
+
+          const sanitizedName = fileName.replace(/[\\/:*?"<>|]/g, '_').trim()
+          if (!sanitizedName) return null
+
+          let finalName = `${sanitizedName}.md`
+          let fullPath = folderPath ? `${folderPath}/${finalName}` : finalName
+          let counter = 1
+          while (await this.app.vault.adapter.exists(fullPath)) {
+            finalName = `${sanitizedName}_${counter}.md`
+            fullPath = folderPath ? `${folderPath}/${finalName}` : finalName
+            counter++
+          }
+
+          const newFile = await this.app.vault.create(fullPath, backLinkContent)
+          const linkText = this.app.fileManager.generateMarkdownLink(
+            newFile,
+            this.file?.path || ''
+          )
+          return {
+            filePath: newFile.path,
+            link: newFile.path,
+            linkText
+          }
+        } catch (error) {
+          console.error('createNoteForNode error:', error)
+          return null
+        }
+      },
+      // 获取当前文件的 markdown 链接文本
+      getCurrentFileLinkText: () => {
+        if (!this.file) return null
+        return this.app.fileManager.generateMarkdownLink(this.file, this.file.path)
+      },
       // 从ob://协议的URI中获取文件信息
       getFileFromUri: uri => {
         const params = new URLSearchParams(uri.split('?')[1])
