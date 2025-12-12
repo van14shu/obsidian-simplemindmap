@@ -178,6 +178,18 @@ export default {
           img = this.imgUrl
           res = await getImageSize(img)
         }
+        // 如果是 Vault 路径，先更新 imgMap
+        if (img && !isNormalUrl(img) && this.activeNodes.length > 0) {
+          const mindMap = this.activeNodes[0].mindMap
+          const renderTreeData = mindMap?.renderer?.renderTree?.data
+          if (renderTreeData) {
+            const imgMap = renderTreeData.imgMap || {}
+            if (!imgMap[img]) {
+              imgMap[img] = this.$root.$obsidianAPI.getResourcePath(img)
+            }
+            renderTreeData.imgMap = imgMap
+          }
+        }
         this.activeNodes.forEach(node => {
           node.setImage({
             url: img || 'none',

@@ -382,6 +382,44 @@ export default {
         this.$root.$obsidianAPI.getInitMindMapData()
       )
       this.mindMapConfig = this.$root.$obsidianAPI.getMindMapConfig() || {}
+      // 构建图片路径映射，将 Vault 相对路径映射到完整资源路径
+      this.buildImgMap()
+    },
+
+    // 构建图片路径映射
+    buildImgMap() {
+      const root = this.mindMapData?.root
+      if (!root) return
+
+      const imgMap = root.data.imgMap || {}
+      dfsTraverse(root, node => {
+        const image = node.data?.image
+        if (image && !isNormalUrl(image) && !imgMap[image]) {
+          const resourcePath = this.$root.$obsidianAPI.getResourcePath(image)
+          if (resourcePath) {
+            imgMap[image] = resourcePath
+          }
+        }
+      })
+      root.data.imgMap = imgMap
+
+      // 同步更新到 mindMap 的 renderTree（如果已初始化）
+      const renderTreeData = this.mindMap?.renderer?.renderTree?.data
+      if (renderTreeData) {
+        renderTreeData.imgMap = imgMap
+      }
+    },
+
+    // 更新单个图片路径到 imgMap
+    updateImgMapForPath(vaultPath, resourcePath) {
+      if (!vaultPath || !resourcePath) return
+
+      const renderTreeData = this.mindMap?.renderer?.renderTree?.data
+      if (renderTreeData) {
+        const imgMap = renderTreeData.imgMap || {}
+        imgMap[vaultPath] = resourcePath
+        renderTreeData.imgMap = imgMap
+      }
     },
 
     // 初始化
@@ -535,9 +573,10 @@ export default {
               }
             )
             const url = await this.$root.$obsidianAPI.saveFileToVault(file)
-            const size = await getImageSize(
-              this.$root.$obsidianAPI.getResourcePath(url)
-            )
+            const resourcePath = this.$root.$obsidianAPI.getResourcePath(url)
+            // 更新 imgMap
+            this.updateImgMapForPath(url, resourcePath)
+            const size = await getImageSize(resourcePath)
             return {
               url,
               size
@@ -708,6 +747,7 @@ export default {
       let rootNodeData = null
       if (data.root) {
         this.mindMapData = data
+        this.buildImgMap()
         this.mindMap.setFullData(data)
         rootNodeData = data.root
       } else {
@@ -765,6 +805,10 @@ export default {
       this.mindMapData = {
         ...this.mindMapData,
         ...data
+      }
+      // 当 root 数据更新时，重新构建图片路径映射
+      if (data.root) {
+        this.buildImgMap()
       }
       if (isSaveToLocal) {
         this.saveToLocal()
@@ -1079,6 +1123,8 @@ export default {
       // 图片直接以图片形式插入
       if (/\.(jpg|jpeg|png|gif|webp)$/.test(fileUrl)) {
         const viewUrl = this.$root.$obsidianAPI.getResourcePath(fileUrl)
+        // 更新 imgMap
+        this.updateImgMapForPath(fileUrl, viewUrl)
         const { width, height } = await getImageSize(viewUrl)
         node.setImage({
           url: fileUrl,
