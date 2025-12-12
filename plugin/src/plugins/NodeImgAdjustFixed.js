@@ -1,10 +1,12 @@
 import NodeImgAdjust from 'simple-mind-map/src/plugins/NodeImgAdjust.js'
 import btnsSvg from 'simple-mind-map/src/svg/btns'
+import { resizeImgSizeByOriginRatio } from 'simple-mind-map/src/utils/index'
 
 export default class NodeImgAdjustFixed extends NodeImgAdjust {
   constructor({ mindMap }) {
     super({ mindMap })
     this.hideTimer = null
+    this.pendingResizeBtnDown = null
   }
 
   clearHideTimer() {
@@ -22,6 +24,53 @@ export default class NodeImgAdjustFixed extends NodeImgAdjust {
     }, 200)
   }
 
+  zoomNodeImage(step) {
+    if (!this.node || !this.mindMap) return
+    const { image, imageTitle, imageSize } = this.node.getData() || {}
+    if (!image) return
+    const curSize =
+      typeof this.node.getImgShowSize === 'function'
+        ? this.node.getImgShowSize()
+        : null
+    const curWidth = Number(curSize?.[0] ?? imageSize?.width) || 0
+    const curHeight = Number(curSize?.[1] ?? imageSize?.height) || 0
+    if (curWidth <= 0 || curHeight <= 0) return
+
+    const opt = this.mindMap.opt || {}
+    const minWidth = Number(opt.minImgResizeWidth) || 20
+    const minHeight = Number(opt.minImgResizeHeight) || 20
+    let maxWidth = Number(opt.maxImgResizeWidth) || 2000
+    let maxHeight = Number(opt.maxImgResizeHeight) || 2000
+    if (opt.maxImgResizeWidthInheritTheme) {
+      maxWidth = Number(this.mindMap.getThemeConfig('imgMaxWidth')) || maxWidth
+      maxHeight =
+        Number(this.mindMap.getThemeConfig('imgMaxHeight')) || maxHeight
+    }
+
+    let newWidth = curWidth * step
+    let newHeight = curHeight * step
+    if (newWidth < minWidth) newWidth = minWidth
+    if (newHeight < minHeight) newHeight = minHeight
+    if (newWidth > maxWidth) newWidth = maxWidth
+    if (newHeight > maxHeight) newHeight = maxHeight
+    const [actWidth, actHeight] = resizeImgSizeByOriginRatio(
+      curWidth,
+      curHeight,
+      newWidth,
+      newHeight
+    )
+
+    this.mindMap.execCommand('SET_NODE_IMAGE', this.node, {
+      url: image,
+      title: imageTitle,
+      width: actWidth,
+      height: actHeight,
+      custom: true
+    })
+    // 尺寸变化后旧 handle 的宽高会过时，直接隐藏，等待再次 hover 触发刷新
+    this.hideHandleEl()
+  }
+
   onNodeImgMousemove(node, img) {
     this.clearHideTimer()
     super.onNodeImgMousemove(node, img)
@@ -30,6 +79,30 @@ export default class NodeImgAdjustFixed extends NodeImgAdjust {
   onNodeImgMouseleave() {
     if (this.isMousedown) return
     this.scheduleHideHandleEl()
+  }
+
+  onMousemove(e) {
+    if (this.pendingResizeBtnDown && !this.isMousedown) {
+      const dx = Math.abs(e.clientX - this.pendingResizeBtnDown.x)
+      const dy = Math.abs(e.clientY - this.pendingResizeBtnDown.y)
+      if (dx > 3 || dy > 3) {
+        const downEvent = this.pendingResizeBtnDown.event
+        this.pendingResizeBtnDown = null
+        super.onMousedown(downEvent)
+        super.onMousemove(e)
+        return
+      }
+    }
+    super.onMousemove(e)
+  }
+
+  onMouseup() {
+    if (this.pendingResizeBtnDown && !this.isMousedown) {
+      this.pendingResizeBtnDown = null
+      this.zoomNodeImage(1.25)
+      return
+    }
+    super.onMouseup()
   }
 
   getAdjustedPos(left, top) {
@@ -121,13 +194,19 @@ export default class NodeImgAdjustFixed extends NodeImgAdjust {
     btnEl.addEventListener('mousedown', e => {
       e.stopPropagation()
       e.preventDefault()
-      this.onMousedown(e)
+      this.pendingResizeBtnDown = {
+        x: e.clientX,
+        y: e.clientY,
+        event: e
+      }
     })
-    btnEl.addEventListener('mouseup', () => {
-      setTimeout(() => {
-        this.hideHandleEl()
-        this.isAdjusted = false
-      }, 0)
+    btnEl.addEventListener('mouseup', e => {
+      e.stopPropagation()
+      e.preventDefault()
+      if (this.pendingResizeBtnDown && !this.isMousedown) {
+        this.pendingResizeBtnDown = null
+        this.zoomNodeImage(1.25)
+      }
     })
     btnEl.addEventListener('click', e => {
       e.stopPropagation()
@@ -158,15 +237,21 @@ export default class NodeImgAdjustFixed extends NodeImgAdjust {
       if (this.isMousedown) return
       this.scheduleHideHandleEl()
     })
-    btnRemove.addEventListener('click', async () => {
-      let stop = false
-      if (typeof this.mindMap.opt.beforeDeleteNodeImg === 'function') {
-        stop = await this.mindMap.opt.beforeDeleteNodeImg(this.node)
+    btnRemove.addEventListener('click', async e => {
+      e.stopPropagation()
+      e.preventDefault()
+      if (e.altKey) {
+        let stop = false
+        if (typeof this.mindMap.opt.beforeDeleteNodeImg === 'function') {
+          stop = await this.mindMap.opt.beforeDeleteNodeImg(this.node)
+        }
+        if (!stop) {
+          this.mindMap.execCommand('SET_NODE_IMAGE', this.node, { url: null })
+          this.mindMap.emit('delete_node_img_from_delete_btn', this.node)
+        }
+        return
       }
-      if (!stop) {
-        this.mindMap.execCommand('SET_NODE_IMAGE', this.node, { url: null })
-        this.mindMap.emit('delete_node_img_from_delete_btn', this.node)
-      }
+      this.zoomNodeImage(0.8)
     })
 
     const targetNode = customInnerElsAppendTo || document.body
