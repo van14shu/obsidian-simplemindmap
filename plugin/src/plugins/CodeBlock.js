@@ -5,6 +5,7 @@ import { copy } from '@/utils'
 let extended = false
 
 const DEFAULT_LANG = 'text'
+const MAX_EDITOR_HEIGHT = 240
 const LANG_ALIASES = {
   js: 'javascript',
   ts: 'typescript',
@@ -41,7 +42,9 @@ const normalizeBool = (value, defaultValue = false) => {
 }
 
 const createId = () => {
-  return `smmcb_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`
+  return `smmcb_${Date.now().toString(36)}_${Math.random()
+    .toString(36)
+    .slice(2, 10)}`
 }
 
 const normalizeLang = lang => {
@@ -67,7 +70,8 @@ const buildFenceMarkdown = (lang, code) => {
   const maxRun = getMaxBacktickRun(code)
   const fence = '`'.repeat(Math.max(3, maxRun + 1))
   const safeLang = (lang || DEFAULT_LANG).trim()
-  return `${fence}${safeLang === DEFAULT_LANG ? '' : safeLang}\n${code || ''}\n${fence}\n`
+  return `${fence}${safeLang === DEFAULT_LANG ? '' : safeLang}\n${code ||
+    ''}\n${fence}\n`
 }
 
 class CodeBlock {
@@ -308,8 +312,7 @@ class CodeBlock {
         display: flex;
         gap: 10px;
         padding: 10px;
-        max-height: 260px;
-        overflow: hidden;
+        overflow: visible;
       }
 
       .smm-code-block__lines {
@@ -317,7 +320,7 @@ class CodeBlock {
         padding: 0;
         width: 2.4em;
         flex: 0 0 2.4em;
-        height: 240px;
+        max-height: ${MAX_EDITOR_HEIGHT}px;
         color: rgba(0, 0, 0, 0.35);
         font-size: 12px;
         line-height: 1.6;
@@ -340,11 +343,12 @@ class CodeBlock {
         position: relative;
         flex: 1 1 auto;
         min-width: 0;
-        height: 240px;
+        max-height: ${MAX_EDITOR_HEIGHT}px;
       }
 
       /* 语法高亮层（只展示，不接收交互） */
       .smm-code-block__highlight {
+        display: none;
         margin: 0;
         padding: 0;
         position: absolute;
@@ -353,6 +357,10 @@ class CodeBlock {
         pointer-events: none;
         background: transparent;
         scrollbar-width: none;
+      }
+
+      foreignObject .smm-code-block__highlight {
+        display: block;
       }
 
       .smm-code-block__highlight::-webkit-scrollbar {
@@ -370,6 +378,7 @@ class CodeBlock {
 
       /* 输入层：文本透明，光标可见，底层高亮可见 */
       .smm-code-block__textarea {
+        display: none;
         position: relative;
         z-index: 1;
         width: 100%;
@@ -388,6 +397,10 @@ class CodeBlock {
         caret-color: var(--text-normal, #333) !important;
         overflow: auto;
         white-space: pre;
+      }
+
+      foreignObject .smm-code-block__textarea {
+        display: block;
       }
 
       .smm-code-block__textarea:hover,
@@ -411,6 +424,19 @@ class CodeBlock {
       }
 
       .smm-code-block__raw {
+        display: block;
+        margin: 0;
+        padding: 0;
+        font-family: var(--font-monospace, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace);
+        font-size: 12px;
+        line-height: 1.6;
+        background: transparent;
+        white-space: pre;
+        overflow: hidden;
+        user-select: none;
+      }
+
+      foreignObject .smm-code-block__raw {
         display: none;
       }
 
@@ -601,7 +627,9 @@ class CodeBlock {
     const closest = target.closest ? target.closest.bind(target) : null
     const actionEl = closest ? closest('[data-smm-code-action]') : null
     if (actionEl) {
-      const blockEl = actionEl.closest ? actionEl.closest('.smm-code-block') : null
+      const blockEl = actionEl.closest
+        ? actionEl.closest('.smm-code-block')
+        : null
       if (blockEl && this.mindMap?.el && this.mindMap.el.contains(blockEl)) {
         const action = actionEl.getAttribute('data-smm-code-action')
         e.preventDefault()
@@ -614,7 +642,8 @@ class CodeBlock {
     // 点击到其他地方时关闭菜单（不影响菜单内部交互）
     if (
       closest &&
-      (closest('.smm-code-block__popover') || closest('.smm-code-block__lang-menu'))
+      (closest('.smm-code-block__popover') ||
+        closest('.smm-code-block__lang-menu'))
     ) {
       return
     }
@@ -668,6 +697,7 @@ class CodeBlock {
       this.ensureWrapAttr(el)
       this.ensureTextareaGuards(el)
       this.updateLineNumbers(el)
+      this.updateEditorHeight(el, true)
       this.applySyntaxHighlight(el)
     })
   }
@@ -825,7 +855,135 @@ class CodeBlock {
     if (!linesEl) return
     const code = this.getCodeText(blockEl)
     const count = Math.max(1, code.split('\n').length)
-    linesEl.textContent = new Array(count).fill(0).map((_, i) => i + 1).join('\n')
+    linesEl.textContent = new Array(count)
+      .fill(0)
+      .map((_, i) => i + 1)
+      .join('\n')
+  }
+
+  updateEditorHeight(blockEl, triggerRerender = false) {
+    if (!blockEl) return
+
+    const editorEl = blockEl.querySelector('.smm-code-block__editor')
+    const linesEl = blockEl.querySelector('.smm-code-block__lines')
+    const textareaEl = blockEl.querySelector('.smm-code-block__textarea')
+    const highlightEl = blockEl.querySelector('.smm-code-block__highlight')
+
+    const prevHeight = editorEl ? editorEl.style.height : ''
+
+    let editorHeight = 0
+    let editorHeightPx = ''
+
+    if (textareaEl) {
+      const prevScrollTop = textareaEl.scrollTop
+      const prevScrollLeft = textareaEl.scrollLeft
+
+      const computed = window.getComputedStyle(textareaEl)
+      const rawLineHeight = parseFloat(computed.lineHeight)
+      const minHeight = Number.isFinite(rawLineHeight) ? rawLineHeight : 19.2
+
+      textareaEl.style.height = 'auto'
+      const measuredHeight = textareaEl.scrollHeight
+
+      editorHeight = Math.min(
+        Math.max(measuredHeight, minHeight),
+        MAX_EDITOR_HEIGHT
+      )
+      editorHeightPx = `${editorHeight}px`
+
+      textareaEl.style.height = editorHeightPx
+      textareaEl.scrollTop = prevScrollTop
+      textareaEl.scrollLeft = prevScrollLeft
+    } else {
+      const code = this.getCodeText(blockEl)
+      const lineCount = Math.max(1, code.split('\n').length)
+      const fallbackLineHeight = 19.2
+      editorHeight = Math.min(
+        Math.max(lineCount * fallbackLineHeight, fallbackLineHeight),
+        MAX_EDITOR_HEIGHT
+      )
+      editorHeightPx = `${editorHeight}px`
+    }
+
+    const heightChanged = prevHeight !== editorHeightPx
+
+    if (editorEl) editorEl.style.height = editorHeightPx
+    if (linesEl) linesEl.style.height = editorHeightPx
+    if (highlightEl) highlightEl.style.height = editorHeightPx
+
+    const foreignObjectHeightChanged = this.updateForeignObjectHeight(blockEl)
+
+    if (triggerRerender && (heightChanged || foreignObjectHeightChanged)) {
+      this.scheduleNodeRerender(blockEl)
+    }
+  }
+
+  measureRichTextWrapHeight(richTextWrap) {
+    if (!richTextWrap) return 0
+
+    const children = Array.from(richTextWrap.children || [])
+    if (children.length <= 0) {
+      return Math.ceil(
+        richTextWrap.scrollHeight || richTextWrap.offsetHeight || 0
+      )
+    }
+
+    let maxBottom = 0
+    children.forEach(child => {
+      if (!(child instanceof HTMLElement)) return
+      const style = window.getComputedStyle(child)
+      const marginBottom = parseFloat(style.marginBottom) || 0
+      const bottom = child.offsetTop + child.offsetHeight + marginBottom
+      if (bottom > maxBottom) maxBottom = bottom
+    })
+
+    const paddingBottom =
+      parseFloat(window.getComputedStyle(richTextWrap).paddingBottom) || 0
+    return Math.ceil(maxBottom + paddingBottom)
+  }
+
+  updateForeignObjectHeight(blockEl) {
+    // 向上查找 foreignObject 元素（SVG 中 tagName 大小写不固定）
+    let el = blockEl.parentElement
+    while (el && el.tagName.toLowerCase() !== 'foreignobject') {
+      el = el.parentElement
+    }
+    if (!el) return
+
+    const foreignObject = el
+    const richTextWrap = foreignObject.querySelector('.smm-richtext-node-wrap')
+    if (!richTextWrap) return
+
+    const newHeight = this.measureRichTextWrapHeight(richTextWrap)
+    const currentHeight = parseFloat(foreignObject.getAttribute('height')) || 0
+
+    if (Math.abs(newHeight - currentHeight) > 1) {
+      foreignObject.setAttribute('height', newHeight)
+      return true
+    }
+    return false
+  }
+
+  scheduleNodeRerender(blockEl) {
+    const codeId = this.getCodeBlockId(blockEl)
+    if (!codeId) return
+
+    clearTimeout(this.layoutTimerMap?.get(codeId))
+    if (!this.layoutTimerMap) {
+      this.layoutTimerMap = new Map()
+    }
+    this.layoutTimerMap.set(
+      codeId,
+      setTimeout(() => {
+        const node = this.findOwnerNodeByCodeId(codeId)
+        if (node && typeof node.reRender === 'function') {
+          const changed = node.reRender()
+          if (changed) {
+            this.mindMap.render()
+          }
+        }
+      }, 100)
+    )
   }
 
   async applySyntaxHighlight(blockEl) {
@@ -866,6 +1024,7 @@ class CodeBlock {
     const code = target.value || ''
     this.setCodeText(blockEl, code)
     this.updateLineNumbers(blockEl)
+    this.updateEditorHeight(blockEl, true)
 
     clearTimeout(this.highlightTimerMap.get(codeId))
     this.highlightTimerMap.set(
@@ -945,7 +1104,8 @@ class CodeBlock {
         break
       case 'setLang':
         {
-          const lang = actionEl.getAttribute('data-smm-code-lang') || DEFAULT_LANG
+          const lang =
+            actionEl.getAttribute('data-smm-code-lang') || DEFAULT_LANG
           this.setLang(blockEl, lang)
         }
         break
@@ -984,11 +1144,15 @@ class CodeBlock {
     pop.innerHTML = `
       <div class="smm-code-block__popover-row">
         <div>${htmlEscape(i18n.wrap)}</div>
-        <div class="smm-code-block__switch" data-on="${wrapOn ? '1' : '0'}" data-smm-code-action="toggleWrap"></div>
+        <div class="smm-code-block__switch" data-on="${
+          wrapOn ? '1' : '0'
+        }" data-smm-code-action="toggleWrap"></div>
       </div>
       <div class="smm-code-block__popover-row">
         <div>${htmlEscape(i18n.lineNumbers)}</div>
-        <div class="smm-code-block__switch" data-on="${lineOn ? '1' : '0'}" data-smm-code-action="toggleLineNumbers"></div>
+        <div class="smm-code-block__switch" data-on="${
+          lineOn ? '1' : '0'
+        }" data-smm-code-action="toggleLineNumbers"></div>
       </div>
     `
     blockEl.style.position = 'relative'
@@ -1027,7 +1191,10 @@ class CodeBlock {
 
   async handleDelete(blockEl) {
     const i18n = this.getI18n()
-    const ok = typeof window.confirm === 'function' ? window.confirm(i18n.deleteConfirm) : true
+    const ok =
+      typeof window.confirm === 'function'
+        ? window.confirm(i18n.deleteConfirm)
+        : true
     if (!ok) return
     this.persistDelete(blockEl)
     this.showTip(i18n.deleteOk)
@@ -1044,7 +1211,10 @@ class CodeBlock {
     const walk = node => {
       if (!node || res) return
       const text = node.getData && node.getData('text')
-      if (typeof text === 'string' && text.includes(`data-smm-code-id="${codeId}"`)) {
+      if (
+        typeof text === 'string' &&
+        text.includes(`data-smm-code-id="${codeId}"`)
+      ) {
         res = node
         return
       }
@@ -1064,12 +1234,15 @@ class CodeBlock {
 
   persistUpdate(blockEl, patch, notRender = false) {
     const codeId = this.getCodeBlockId(blockEl)
-    const node = this.findOwnerNodeByCodeId(codeId) || this.getActiveNodeFallback()
+    const node =
+      this.findOwnerNodeByCodeId(codeId) || this.getActiveNodeFallback()
     if (!node) return
     const html = node.getData('text') || ''
     const parser = new DOMParser()
     const doc = parser.parseFromString(html, 'text/html')
-    const target = doc.querySelector(`.smm-code-block[data-smm-code-id="${codeId}"]`)
+    const target = doc.querySelector(
+      `.smm-code-block[data-smm-code-id="${codeId}"]`
+    )
     if (!target) return
 
     if (patch.code !== undefined) {
@@ -1157,12 +1330,15 @@ class CodeBlock {
 
   persistDelete(blockEl) {
     const codeId = this.getCodeBlockId(blockEl)
-    const node = this.findOwnerNodeByCodeId(codeId) || this.getActiveNodeFallback()
+    const node =
+      this.findOwnerNodeByCodeId(codeId) || this.getActiveNodeFallback()
     if (!node) return
     const html = node.getData('text') || ''
     const parser = new DOMParser()
     const doc = parser.parseFromString(html, 'text/html')
-    const target = doc.querySelector(`.smm-code-block[data-smm-code-id="${codeId}"]`)
+    const target = doc.querySelector(
+      `.smm-code-block[data-smm-code-id="${codeId}"]`
+    )
     if (!target) return
     target.parentNode && target.parentNode.removeChild(target)
     const newHtml = doc.body.innerHTML
@@ -1175,7 +1351,7 @@ class CodeBlock {
     const list =
       Array.isArray(appointNodes) && appointNodes.length > 0
         ? appointNodes
-        : (this.mindMap?.renderer?.activeNodeList || [])
+        : this.mindMap?.renderer?.activeNodeList || []
     if (!list || list.length <= 0) return
     list.forEach(node => {
       this.insertCodeBlockToNode(node, payload)
